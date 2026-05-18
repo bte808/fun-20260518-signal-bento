@@ -1,0 +1,45 @@
+const fs = require("node:fs");
+const path = require("node:path");
+const assert = require("node:assert/strict");
+
+const root = path.resolve(__dirname, "..");
+const requiredFiles = [
+  "index.html",
+  "styles.css",
+  "app.js",
+  "README.md",
+  "assets/signal-bento-icon.svg"
+];
+
+for (const file of requiredFiles) {
+  const fullPath = path.join(root, file);
+  assert.ok(fs.existsSync(fullPath), `${file} is missing`);
+  assert.ok(fs.statSync(fullPath).size > 80, `${file} looks empty`);
+}
+
+const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+assert.match(html, /<script src="app\.js" defer><\/script>/, "app script is not loaded");
+assert.match(html, /id="board"/, "board mount is missing");
+assert.doesNotMatch(html, /API_KEY|SECRET|TOKEN|gho_/i, "public HTML contains secret-like text");
+
+const styles = fs.readFileSync(path.join(root, "styles.css"), "utf8");
+assert.match(styles, /@media \(max-width: 860px\)/, "mobile layout media query is missing");
+
+const { levels, simulateRoute } = require(path.join(root, "app.js"));
+assert.equal(levels.length, 3, "expected three playable levels");
+
+for (const level of levels) {
+  const solved = simulateRoute(level, level.solution);
+  assert.equal(solved.ok, true, `${level.name} solution should deliver`);
+  assert.equal(
+    solved.collected.length,
+    level.goals.length,
+    `${level.name} should collect every goal`
+  );
+
+  const empty = simulateRoute(level, {});
+  assert.equal(typeof empty.reason, "string", `${level.name} empty route should produce feedback`);
+  assert.ok(empty.path.length > 1, `${level.name} empty route should still animate`);
+}
+
+console.log("Signal Bento smoke test passed: files exist, levels solve, empty routes give feedback.");

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Signal Bento</title>
+    <meta
+      name="description"
+      content="A tiny route-the-pulse puzzle you can play in a browser with no build step."
+    />
+    <link rel="icon" href="assets/signal-bento-icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">2026-05-18 daily toy</p>
+          <h1>Signal Bento</h1>
+        </div>
+        <div class="score-pill" id="scorePill">Score 000</div>
+      </header>
+
+      <section class="game-layout" aria-label="Signal Bento puzzle">
+        <section class="board-panel">
+          <div class="level-strip" id="levelTabs" aria-label="Level chooser"></div>
+          <div class="board-wrap">
+            <div class="board" id="board" role="grid" aria-label="Signal board"></div>
+          </div>
+          <div class="status-line" id="statusLine" aria-live="polite">
+            Place a turn, run the pulse, deliver every bowl.
+          </div>
+        </section>
+
+        <aside class="control-panel">
+          <section class="tool-section" aria-label="Turn tools">
+            <h2>Turns</h2>
+            <div class="tool-grid" id="toolGrid">
+              <button class="tool-button" data-tool="N" type="button" aria-label="Place up turn">↑</button>
+              <button class="tool-button" data-tool="E" type="button" aria-label="Place right turn">→</button>
+              <button class="tool-button" data-tool="S" type="button" aria-label="Place down turn">↓</button>
+              <button class="tool-button" data-tool="W" type="button" aria-label="Place left turn">←</button>
+              <button class="tool-button erase" data-tool="erase" type="button" aria-label="Erase a turn">⌫</button>
+            </div>
+          </section>
+
+          <section class="tool-section">
+            <h2>Run</h2>
+            <div class="action-row">
+              <button class="primary-action" id="runButton" type="button">▶ Run</button>
+              <button class="secondary-action" id="hintButton" type="button">Hint</button>
+            </div>
+            <div class="action-row">
+              <button class="secondary-action" id="resetButton" type="button">Reset</button>
+              <button class="secondary-action" id="nextButton" type="button">Next</button>
+            </div>
+          </section>
+
+          <section class="tool-section">
+            <h2>Recipe</h2>
+            <div class="recipe-list" id="recipeList"></div>
+          </section>
+
+          <section class="tool-section compact">
+            <div class="stat-row">
+              <span>Turns</span>
+              <strong id="turnCount">0</strong>
+            </div>
+            <div class="stat-row">
+              <span>Runs</span>
+              <strong id="runCount">0</strong>
+            </div>
+            <div class="stat-row">
+              <span>Hints</span>
+              <strong id="hintCount">0</strong>
+            </div>
+          </section>
+        </aside>
+      </section>
+    </main>
+  </body>
+</html>

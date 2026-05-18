@@ -1,0 +1,17 @@
+{
+  "name": "fun-20260518-signal-bento",
+  "version": "1.0.0",
+  "description": "A tiny browser puzzle about routing a pulse through a snack-sized signal board.",
+  "private": false,
+  "license": "MIT",
+  "scripts": {
+    "start": "python3 -m http.server 5173",
+    "test": "node scripts/smoke-test.cjs"
+  },
+  "keywords": [
+    "browser-game",
+    "puzzle",
+    "static-web",
+    "daily-fun-project"
+  ]
+}
