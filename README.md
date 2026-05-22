@@ -7,7 +7,7 @@ Signal Bento is a tiny browser puzzle about routing one pulse through a snack-si
 - Gives you three compact signal-routing boards.
 - Lets you place up, right, down, and left turns directly on the grid.
 - Animates the pulse path so a wrong route is easy to understand.
-- Tracks runs, turns, hints, collected bowls, and a small completion score.
+- Tracks runs, turns, hints, collected bowls, completion score, and local best score per board.
 - Works as a static site: no account, API key, database, or build step.
 
 ## Who It Is For
@@ -21,6 +21,8 @@ Signal Bento turns path planning into immediate feedback. You can see exactly wh
 ## Why It Is Fun
 
 The whole loop is tactile and short: place one turn, watch the pulse move, adjust, then try for a cleaner score. The **Hint** button keeps every board finishable, so the puzzle stays playful instead of getting stuck.
+
+Completed boards remember their best score in this browser, which gives each tiny route a reason to replay with fewer turns, runs, or hints.
 
 ## Inspiration
 
@@ -63,6 +65,7 @@ npm test
 ```
 
 The test checks that the static files exist, the browser entry loads `app.js`, the responsive CSS is present, and all three built-in solutions complete successfully.
+It also checks the local best-score helper so score persistence keeps matching the three built-in boards.
 
 ## Possible Extensions
 

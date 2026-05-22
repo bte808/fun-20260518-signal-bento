@@ -5,6 +5,8 @@ const DIRECTIONS = {
   W: { row: 0, col: -1, glyph: "←", name: "left" }
 };
 
+const BEST_SCORE_STORAGE_KEY = "signal-bento-best-scores-v1";
+
 const levels = [
   {
     name: "Lunch Line",
@@ -170,11 +172,45 @@ function simulateRoute(level, placements = {}) {
   };
 }
 
+function normalizeBestScores(scores = []) {
+  const list = Array.isArray(scores) ? scores : [];
+  return levels.map((_, index) => Math.max(0, Number(list[index]) || 0));
+}
+
+function recordBestScore(scores, levelIndex, score) {
+  const nextScores = normalizeBestScores(scores);
+  nextScores[levelIndex] = Math.max(nextScores[levelIndex], Math.max(0, Number(score) || 0));
+  return nextScores;
+}
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { DIRECTIONS, levels, simulateRoute, keyOf };
+  module.exports = {
+    DIRECTIONS,
+    levels,
+    simulateRoute,
+    keyOf,
+    normalizeBestScores,
+    recordBestScore
+  };
 }
 
 if (typeof document !== "undefined") {
+  function loadBestScores() {
+    try {
+      return normalizeBestScores(JSON.parse(window.localStorage.getItem(BEST_SCORE_STORAGE_KEY)));
+    } catch {
+      return normalizeBestScores();
+    }
+  }
+
+  function saveBestScores(scores) {
+    try {
+      window.localStorage.setItem(BEST_SCORE_STORAGE_KEY, JSON.stringify(scores));
+    } catch {
+      // Private browsing or locked-down embeds can reject localStorage writes.
+    }
+  }
+
   const state = {
     levelIndex: 0,
     selectedTool: "E",
@@ -183,6 +219,7 @@ if (typeof document !== "undefined") {
     runs: 0,
     hints: 0,
     score: 0,
+    bestScores: loadBestScores(),
     pulseKey: "",
     pathKeys: new Set(),
     collectedKeys: new Set(),
@@ -202,6 +239,7 @@ if (typeof document !== "undefined") {
   const turnCount = document.querySelector("#turnCount");
   const runCount = document.querySelector("#runCount");
   const hintCount = document.querySelector("#hintCount");
+  const bestScore = document.querySelector("#bestScore");
 
   function currentLevel() {
     return levels[state.levelIndex];
@@ -343,6 +381,15 @@ if (typeof document !== "undefined") {
       state.collectedKeys = new Set(result.collected);
       state.score = calculateScore(result);
       state.message = describeOutcome(result);
+      if (result.ok) {
+        const previousBest = state.bestScores[state.levelIndex];
+        state.bestScores = recordBestScore(state.bestScores, state.levelIndex, state.score);
+        saveBestScores(state.bestScores);
+        state.message =
+          state.score > previousBest
+            ? `Packed cleanly. New best ${formatScore(state.score)}.`
+            : `Packed cleanly. Best ${formatScore(state.bestScores[state.levelIndex])}.`;
+      }
       render();
     }
 
@@ -448,6 +495,7 @@ if (typeof document !== "undefined") {
     turnCount.textContent = String(turnTotal);
     runCount.textContent = String(state.runs);
     hintCount.textContent = String(state.hints);
+    bestScore.textContent = formatScore(state.bestScores[state.levelIndex]);
     statusLine.textContent = state.message;
     runButton.disabled = state.running;
     hintButton.disabled = state.running;
