@@ -37,23 +37,53 @@
           <section class="tool-section" aria-label="Turn tools">
             <h2>Turns</h2>
             <div class="tool-grid" id="toolGrid">
-              <button class="tool-button" data-tool="N" type="button" aria-label="Place up turn">↑</button>
-              <button class="tool-button" data-tool="E" type="button" aria-label="Place right turn">→</button>
-              <button class="tool-button" data-tool="S" type="button" aria-label="Place down turn">↓</button>
-              <button class="tool-button" data-tool="W" type="button" aria-label="Place left turn">←</button>
-              <button class="tool-button erase" data-tool="erase" type="button" aria-label="Erase a turn">⌫</button>
+              <button
+                class="tool-button"
+                data-tool="N"
+                type="button"
+                aria-label="Place up turn"
+                aria-keyshortcuts="ArrowUp"
+              >↑</button>
+              <button
+                class="tool-button"
+                data-tool="E"
+                type="button"
+                aria-label="Place right turn"
+                aria-keyshortcuts="ArrowRight"
+              >→</button>
+              <button
+                class="tool-button"
+                data-tool="S"
+                type="button"
+                aria-label="Place down turn"
+                aria-keyshortcuts="ArrowDown"
+              >↓</button>
+              <button
+                class="tool-button"
+                data-tool="W"
+                type="button"
+                aria-label="Place left turn"
+                aria-keyshortcuts="ArrowLeft"
+              >←</button>
+              <button
+                class="tool-button erase"
+                data-tool="erase"
+                type="button"
+                aria-label="Erase a turn"
+                aria-keyshortcuts="Backspace Delete"
+              >⌫</button>
             </div>
           </section>
 
           <section class="tool-section">
             <h2>Run</h2>
             <div class="action-row">
-              <button class="primary-action" id="runButton" type="button">▶ Run</button>
-              <button class="secondary-action" id="hintButton" type="button">Hint</button>
+              <button class="primary-action" id="runButton" type="button" aria-keyshortcuts="Enter Space">▶ Run</button>
+              <button class="secondary-action" id="hintButton" type="button" aria-keyshortcuts="H">Hint</button>
             </div>
             <div class="action-row">
-              <button class="secondary-action" id="resetButton" type="button">Reset</button>
-              <button class="secondary-action" id="nextButton" type="button">Next</button>
+              <button class="secondary-action" id="resetButton" type="button" aria-keyshortcuts="R">Reset</button>
+              <button class="secondary-action" id="nextButton" type="button" aria-keyshortcuts="N">Next</button>
             </div>
           </section>
 

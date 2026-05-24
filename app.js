@@ -7,6 +7,26 @@ const DIRECTIONS = {
 
 const BEST_SCORE_STORAGE_KEY = "signal-bento-best-scores-v1";
 
+const KEYBOARD_TOOL_MAP = {
+  ArrowUp: "N",
+  ArrowRight: "E",
+  ArrowDown: "S",
+  ArrowLeft: "W",
+  Backspace: "erase",
+  Delete: "erase"
+};
+
+const KEYBOARD_ACTION_MAP = {
+  Enter: "run",
+  " ": "run",
+  h: "hint",
+  H: "hint",
+  r: "reset",
+  R: "reset",
+  n: "next",
+  N: "next"
+};
+
 const levels = [
   {
     name: "Lunch Line",
@@ -183,11 +203,24 @@ function recordBestScore(scores, levelIndex, score) {
   return nextScores;
 }
 
+function getKeyboardCommand(key) {
+  if (KEYBOARD_TOOL_MAP[key]) {
+    return { type: "tool", value: KEYBOARD_TOOL_MAP[key] };
+  }
+  if (KEYBOARD_ACTION_MAP[key]) {
+    return { type: "action", value: KEYBOARD_ACTION_MAP[key] };
+  }
+  return null;
+}
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     DIRECTIONS,
+    KEYBOARD_ACTION_MAP,
+    KEYBOARD_TOOL_MAP,
     levels,
     simulateRoute,
+    getKeyboardCommand,
     keyOf,
     normalizeBestScores,
     recordBestScore
@@ -330,6 +363,18 @@ if (typeof document !== "undefined") {
     state.pathKeys = new Set();
     state.collectedKeys = new Set();
     render();
+  }
+
+  function describeTool(tool) {
+    return tool === "erase" ? "erase mode" : `${DIRECTIONS[tool].name} turn`;
+  }
+
+  function selectTool(tool) {
+    if (state.running) return;
+    state.selectedTool = tool;
+    state.message = `Selected ${describeTool(tool)}.`;
+    renderTools();
+    renderStats();
   }
 
   function dropHint() {
@@ -511,16 +556,52 @@ if (typeof document !== "undefined") {
     renderStats();
   }
 
+  function isTypingTarget(target) {
+    return (
+      target?.isContentEditable ||
+      ["INPUT", "TEXTAREA", "SELECT"].includes(target?.tagName)
+    );
+  }
+
+  function shouldLetFocusedControlHandleKey(target, key) {
+    return (
+      (key === "Enter" || key === " ") &&
+      target?.closest?.("button, a, [role='button']")
+    );
+  }
+
+  function runKeyboardAction(action) {
+    if (action === "run") runPulse();
+    if (action === "hint") dropHint();
+    if (action === "reset") resetBoard(true);
+    if (action === "next") selectLevel((state.levelIndex + 1) % levels.length);
+  }
+
+  function handleKeydown(event) {
+    if (state.running || isTypingTarget(event.target)) return;
+
+    const command = getKeyboardCommand(event.key);
+    if (!command) return;
+    if (command.type === "action" && shouldLetFocusedControlHandleKey(event.target, event.key)) {
+      return;
+    }
+
+    event.preventDefault();
+    if (command.type === "tool") {
+      selectTool(command.value);
+      return;
+    }
+    runKeyboardAction(command.value);
+  }
+
   runButton.addEventListener("click", runPulse);
   resetButton.addEventListener("click", () => resetBoard(true));
   hintButton.addEventListener("click", dropHint);
   nextButton.addEventListener("click", () => selectLevel((state.levelIndex + 1) % levels.length));
   toolButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      state.selectedTool = button.dataset.tool;
-      renderTools();
-    });
+    button.addEventListener("click", () => selectTool(button.dataset.tool));
   });
+  window.addEventListener("keydown", handleKeydown);
 
   render();
   window.__SIGNAL_BENTO_DEBUG__ = { levels, simulateRoute, state };
