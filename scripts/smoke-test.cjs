@@ -21,8 +21,10 @@ const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 assert.match(html, /<script src="app\.js" defer><\/script>/, "app script is not loaded");
 assert.match(html, /id="board"/, "board mount is missing");
 assert.match(html, /id="bestScore"/, "best score display is missing");
+assert.match(html, /id="undoButton"/, "undo button is missing");
 assert.match(html, /aria-keyshortcuts="ArrowUp"/, "up turn shortcut is missing");
 assert.match(html, /aria-keyshortcuts="Enter Space"/, "run shortcut is missing");
+assert.match(html, /aria-keyshortcuts="Z"/, "undo shortcut is missing");
 assert.doesNotMatch(html, /API_KEY|SECRET|TOKEN|gho_/i, "public HTML contains secret-like text");
 
 const styles = fs.readFileSync(path.join(root, "styles.css"), "utf8");
@@ -55,6 +57,11 @@ assert.deepEqual(
   getKeyboardCommand("h"),
   { type: "action", value: "hint" },
   "h should trigger a hint"
+);
+assert.deepEqual(
+  getKeyboardCommand("z"),
+  { type: "action", value: "undo" },
+  "z should undo the last turn"
 );
 assert.equal(getKeyboardCommand("x"), null, "unmapped keys should be ignored");
 assert.deepEqual(

@@ -8,6 +8,7 @@ Signal Bento is a tiny browser puzzle about routing one pulse through a snack-si
 - Lets you place up, right, down, and left turns directly on the grid.
 - Supports one-hand keyboard play for choosing turns, running, hints, reset, and level changes.
 - Animates the pulse path so a wrong route is easy to understand.
+- Lets you undo the last placed, erased, or hinted turn without switching tools.
 - Tracks runs, turns, hints, collected bowls, completion score, and local best score per board.
 - Works as a static site: no account, API key, database, or build step.
 
@@ -43,7 +44,7 @@ No code, artwork, copy, levels, or protected assets were copied from those sourc
 5. Collect every bowl before entering **OUT**.
 6. Use **Hint** if you want the next helpful turn.
 
-Keyboard play also works: arrow keys select a turn, Backspace or Delete selects erase, Enter or Space runs the pulse, H gives a hint, R resets, and N moves to the next board.
+Keyboard play also works: arrow keys select a turn, Backspace or Delete selects erase, Enter or Space runs the pulse, H gives a hint, Z undoes the last turn change, R resets, and N moves to the next board.
 
 ## Run Locally
 
@@ -69,7 +70,7 @@ npm test
 
 The test checks that the static files exist, the browser entry loads `app.js`, the responsive CSS is present, and all three built-in solutions complete successfully.
 It also checks the local best-score helper so score persistence keeps matching the three built-in boards.
-It also checks the keyboard shortcut map and button shortcut annotations.
+It also checks the undo control, keyboard shortcut map, and button shortcut annotations.
 
 ## Possible Extensions
 

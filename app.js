@@ -23,6 +23,8 @@ const KEYBOARD_ACTION_MAP = {
   H: "hint",
   r: "reset",
   R: "reset",
+  z: "undo",
+  Z: "undo",
   n: "next",
   N: "next"
 };
@@ -252,6 +254,7 @@ if (typeof document !== "undefined") {
     runs: 0,
     hints: 0,
     score: 0,
+    history: [],
     bestScores: loadBestScores(),
     pulseKey: "",
     pathKeys: new Set(),
@@ -263,6 +266,7 @@ if (typeof document !== "undefined") {
   const levelTabs = document.querySelector("#levelTabs");
   const toolButtons = [...document.querySelectorAll("[data-tool]")];
   const runButton = document.querySelector("#runButton");
+  const undoButton = document.querySelector("#undoButton");
   const resetButton = document.querySelector("#resetButton");
   const hintButton = document.querySelector("#hintButton");
   const nextButton = document.querySelector("#nextButton");
@@ -329,6 +333,7 @@ if (typeof document !== "undefined") {
     state.runs = 0;
     state.hints = 0;
     state.score = 0;
+    state.history = [];
     state.pulseKey = "";
     state.pathKeys = new Set();
     state.collectedKeys = new Set();
@@ -343,6 +348,18 @@ if (typeof document !== "undefined") {
     resetBoard(false);
   }
 
+  function rememberTurnChange(cellKey, previousTurn, nextTurn) {
+    if (previousTurn === nextTurn) return false;
+    state.history.push({ cellKey, previousTurn, nextTurn });
+    return true;
+  }
+
+  function clearRouteFeedback() {
+    state.pathKeys = new Set();
+    state.collectedKeys = new Set();
+    state.pulseKey = "";
+  }
+
   function placeTurn(row, col) {
     if (state.running) return;
     const level = currentLevel();
@@ -353,15 +370,27 @@ if (typeof document !== "undefined") {
     }
 
     const cellKey = keyOf(row, col);
+    const previousTurn = state.placements[cellKey] || null;
     if (state.selectedTool === "erase") {
+      if (!previousTurn) {
+        state.message = "That tile has no turn to erase.";
+        render();
+        return;
+      }
       delete state.placements[cellKey];
+      rememberTurnChange(cellKey, previousTurn, null);
       state.message = "Turn erased.";
     } else {
+      if (previousTurn === state.selectedTool) {
+        state.message = `That tile already turns ${DIRECTIONS[state.selectedTool].name}.`;
+        render();
+        return;
+      }
       state.placements[cellKey] = state.selectedTool;
+      rememberTurnChange(cellKey, previousTurn, state.selectedTool);
       state.message = `Placed ${DIRECTIONS[state.selectedTool].name}.`;
     }
-    state.pathKeys = new Set();
-    state.collectedKeys = new Set();
+    clearRouteFeedback();
     render();
   }
 
@@ -391,9 +420,31 @@ if (typeof document !== "undefined") {
     }
 
     const [cellKey, direction] = missingEntry;
+    const previousTurn = state.placements[cellKey] || null;
     state.placements[cellKey] = direction;
+    rememberTurnChange(cellKey, previousTurn, direction);
     state.hints += 1;
     state.message = `Hint placed ${DIRECTIONS[direction].glyph} at ${cellKey}.`;
+    clearRouteFeedback();
+    render();
+  }
+
+  function undoLastTurn() {
+    if (state.running) return;
+    const lastChange = state.history.pop();
+    if (!lastChange) {
+      state.message = "No turn to undo yet.";
+      renderStats();
+      return;
+    }
+
+    if (lastChange.previousTurn) {
+      state.placements[lastChange.cellKey] = lastChange.previousTurn;
+    } else {
+      delete state.placements[lastChange.cellKey];
+    }
+    clearRouteFeedback();
+    state.message = `Undid ${lastChange.cellKey}.`;
     render();
   }
 
@@ -544,6 +595,7 @@ if (typeof document !== "undefined") {
     statusLine.textContent = state.message;
     runButton.disabled = state.running;
     hintButton.disabled = state.running;
+    undoButton.disabled = state.running || state.history.length === 0;
     resetButton.disabled = state.running;
     nextButton.disabled = state.running;
   }
@@ -573,6 +625,7 @@ if (typeof document !== "undefined") {
   function runKeyboardAction(action) {
     if (action === "run") runPulse();
     if (action === "hint") dropHint();
+    if (action === "undo") undoLastTurn();
     if (action === "reset") resetBoard(true);
     if (action === "next") selectLevel((state.levelIndex + 1) % levels.length);
   }
@@ -595,6 +648,7 @@ if (typeof document !== "undefined") {
   }
 
   runButton.addEventListener("click", runPulse);
+  undoButton.addEventListener("click", undoLastTurn);
   resetButton.addEventListener("click", () => resetBoard(true));
   hintButton.addEventListener("click", dropHint);
   nextButton.addEventListener("click", () => selectLevel((state.levelIndex + 1) % levels.length));

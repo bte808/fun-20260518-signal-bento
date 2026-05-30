@@ -317,6 +317,10 @@ h2 {
   gap: 8px;
 }
 
+.action-row.is-single {
+  grid-template-columns: 1fr;
+}
+
 .primary-action,
 .secondary-action {
   min-height: 46px;
