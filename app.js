@@ -6,6 +6,7 @@ const DIRECTIONS = {
 };
 
 const BEST_SCORE_STORAGE_KEY = "signal-bento-best-scores-v1";
+const SIGNAL_BENTO_DEMO_URL = "https://bte808.github.io/fun-20260518-signal-bento/";
 
 const KEYBOARD_TOOL_MAP = {
   ArrowUp: "N",
@@ -25,6 +26,8 @@ const KEYBOARD_ACTION_MAP = {
   R: "reset",
   z: "undo",
   Z: "undo",
+  c: "share",
+  C: "share",
   n: "next",
   N: "next"
 };
@@ -205,6 +208,54 @@ function recordBestScore(scores, levelIndex, score) {
   return nextScores;
 }
 
+function formatScore(value) {
+  return String(Math.max(0, value)).padStart(3, "0");
+}
+
+function formatCount(value, singular, plural = `${singular}s`) {
+  const count = Math.max(0, Number(value) || 0);
+  return `${count} ${count === 1 ? singular : plural}`;
+}
+
+function formatRouteTurns(placements = {}) {
+  const entries = Object.entries(placements)
+    .filter(([, direction]) => DIRECTIONS[direction])
+    .sort(([a], [b]) => {
+      const [aRow, aCol] = a.split(",").map(Number);
+      const [bRow, bCol] = b.split(",").map(Number);
+      return aRow - bRow || aCol - bCol;
+    });
+
+  if (entries.length === 0) {
+    return "no custom turns";
+  }
+
+  return entries
+    .map(([cellKey, direction]) => `${cellKey} ${DIRECTIONS[direction].name}`)
+    .join("; ");
+}
+
+function formatScoreCard({
+  level,
+  levelIndex,
+  score,
+  bestScore,
+  turnCount,
+  runCount,
+  hintCount,
+  placements,
+  url = SIGNAL_BENTO_DEMO_URL
+}) {
+  return [
+    "Signal Bento score card",
+    `Board: ${levelIndex + 1}. ${level.name}`,
+    `Score: ${formatScore(score)} (best ${formatScore(bestScore)})`,
+    `Stats: ${formatCount(turnCount, "turn")}, ${formatCount(runCount, "run")}, ${formatCount(hintCount, "hint")}`,
+    `Route: ${formatRouteTurns(placements)}`,
+    `Demo: ${url}`
+  ].join("\n");
+}
+
 function getKeyboardCommand(key) {
   if (KEYBOARD_TOOL_MAP[key]) {
     return { type: "tool", value: KEYBOARD_TOOL_MAP[key] };
@@ -225,7 +276,10 @@ if (typeof module !== "undefined" && module.exports) {
     getKeyboardCommand,
     keyOf,
     normalizeBestScores,
-    recordBestScore
+    recordBestScore,
+    SIGNAL_BENTO_DEMO_URL,
+    formatRouteTurns,
+    formatScoreCard
   };
 }
 
@@ -255,6 +309,8 @@ if (typeof document !== "undefined") {
     hints: 0,
     score: 0,
     history: [],
+    lastScoreCard: "",
+    shareFallbackVisible: false,
     bestScores: loadBestScores(),
     pulseKey: "",
     pathKeys: new Set(),
@@ -270,6 +326,9 @@ if (typeof document !== "undefined") {
   const resetButton = document.querySelector("#resetButton");
   const hintButton = document.querySelector("#hintButton");
   const nextButton = document.querySelector("#nextButton");
+  const shareButton = document.querySelector("#shareButton");
+  const shareOutputWrap = document.querySelector("#shareOutputWrap");
+  const shareOutput = document.querySelector("#shareOutput");
   const statusLine = document.querySelector("#statusLine");
   const scorePill = document.querySelector("#scorePill");
   const recipeList = document.querySelector("#recipeList");
@@ -293,10 +352,6 @@ if (typeof document !== "undefined") {
   function canPlace(level, row, col) {
     const kind = cellKind(level, row, col);
     return kind !== "start" && kind !== "gate" && kind !== "block";
-  }
-
-  function formatScore(value) {
-    return String(Math.max(0, value)).padStart(3, "0");
   }
 
   function calculateScore(result) {
@@ -334,6 +389,8 @@ if (typeof document !== "undefined") {
     state.hints = 0;
     state.score = 0;
     state.history = [];
+    state.lastScoreCard = "";
+    state.shareFallbackVisible = false;
     state.pulseKey = "";
     state.pathKeys = new Set();
     state.collectedKeys = new Set();
@@ -358,6 +415,8 @@ if (typeof document !== "undefined") {
     state.pathKeys = new Set();
     state.collectedKeys = new Set();
     state.pulseKey = "";
+    state.lastScoreCard = "";
+    state.shareFallbackVisible = false;
   }
 
   function placeTurn(row, col) {
@@ -452,6 +511,8 @@ if (typeof document !== "undefined") {
     if (state.running) return;
     state.running = true;
     state.runs += 1;
+    state.lastScoreCard = "";
+    state.shareFallbackVisible = false;
     state.pathKeys = new Set();
     state.collectedKeys = new Set();
     const result = simulateRoute(currentLevel(), state.placements);
@@ -481,6 +542,16 @@ if (typeof document !== "undefined") {
         const previousBest = state.bestScores[state.levelIndex];
         state.bestScores = recordBestScore(state.bestScores, state.levelIndex, state.score);
         saveBestScores(state.bestScores);
+        state.lastScoreCard = formatScoreCard({
+          level: currentLevel(),
+          levelIndex: state.levelIndex,
+          score: state.score,
+          bestScore: state.bestScores[state.levelIndex],
+          turnCount: Object.keys(state.placements).length,
+          runCount: state.runs,
+          hintCount: state.hints,
+          placements: state.placements
+        });
         state.message =
           state.score > previousBest
             ? `Packed cleanly. New best ${formatScore(state.score)}.`
@@ -585,6 +656,30 @@ if (typeof document !== "undefined") {
     );
   }
 
+  async function copyScoreCard() {
+    if (state.running) return;
+    if (!state.lastScoreCard) {
+      state.message = "Finish a board before copying a score.";
+      renderStats();
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(state.lastScoreCard);
+      state.shareFallbackVisible = false;
+      state.message = "Score card copied.";
+    } catch {
+      state.shareFallbackVisible = true;
+      state.message = "Score card ready to copy.";
+    }
+
+    renderStats();
+    if (state.shareFallbackVisible) {
+      shareOutput.focus();
+      shareOutput.select();
+    }
+  }
+
   function renderStats() {
     const turnTotal = Object.keys(state.placements).length;
     scorePill.textContent = `Score ${formatScore(state.score)}`;
@@ -598,6 +693,9 @@ if (typeof document !== "undefined") {
     undoButton.disabled = state.running || state.history.length === 0;
     resetButton.disabled = state.running;
     nextButton.disabled = state.running;
+    shareButton.disabled = state.running || !state.lastScoreCard;
+    shareOutputWrap.hidden = !state.shareFallbackVisible;
+    shareOutput.value = state.lastScoreCard;
   }
 
   function render() {
@@ -627,6 +725,7 @@ if (typeof document !== "undefined") {
     if (action === "hint") dropHint();
     if (action === "undo") undoLastTurn();
     if (action === "reset") resetBoard(true);
+    if (action === "share") copyScoreCard();
     if (action === "next") selectLevel((state.levelIndex + 1) % levels.length);
   }
 
@@ -652,6 +751,7 @@ if (typeof document !== "undefined") {
   resetButton.addEventListener("click", () => resetBoard(true));
   hintButton.addEventListener("click", dropHint);
   nextButton.addEventListener("click", () => selectLevel((state.levelIndex + 1) % levels.length));
+  shareButton.addEventListener("click", copyScoreCard);
   toolButtons.forEach((button) => {
     button.addEventListener("click", () => selectTool(button.dataset.tool));
   });

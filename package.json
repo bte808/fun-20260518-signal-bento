@@ -2,6 +2,7 @@
   "name": "fun-20260518-signal-bento",
   "version": "1.0.0",
   "description": "A tiny browser puzzle about routing a pulse through a snack-sized signal board.",
+  "homepage": "https://bte808.github.io/fun-20260518-signal-bento/",
   "private": false,
   "license": "MIT",
   "scripts": {
@@ -12,6 +13,8 @@
     "browser-game",
     "puzzle",
     "static-web",
+    "github-pages",
+    "score-card",
     "daily-fun-project"
   ]
 }

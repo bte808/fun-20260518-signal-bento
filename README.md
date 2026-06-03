@@ -10,11 +10,16 @@ Signal Bento is a tiny browser puzzle about routing one pulse through a snack-si
 - Animates the pulse path so a wrong route is easy to understand.
 - Lets you undo the last placed, erased, or hinted turn without switching tools.
 - Tracks runs, turns, hints, collected bowls, completion score, and local best score per board.
+- Copies a score card after a clean delivery, with board stats, route turns, and the demo link.
 - Works as a static site: no account, API key, database, or build step.
 
 ## Who It Is For
 
 This is for someone who wants a quick logic snack: a small puzzle to finish during a break, a classroom warm-up for cause-and-effect thinking, or a lightweight example of a no-dependency browser game.
+
+## Live Demo
+
+https://bte808.github.io/fun-20260518-signal-bento/
 
 ## Why It Is Useful
 
@@ -43,8 +48,9 @@ No code, artwork, copy, levels, or protected assets were copied from those sourc
 4. Press **Run** and watch the pulse.
 5. Collect every bowl before entering **OUT**.
 6. Use **Hint** if you want the next helpful turn.
+7. After a clean delivery, use **Copy Score** to share the board, score, stats, and route.
 
-Keyboard play also works: arrow keys select a turn, Backspace or Delete selects erase, Enter or Space runs the pulse, H gives a hint, Z undoes the last turn change, R resets, and N moves to the next board.
+Keyboard play also works: arrow keys select a turn, Backspace or Delete selects erase, Enter or Space runs the pulse, H gives a hint, Z undoes the last turn change, C copies a finished score card, R resets, and N moves to the next board.
 
 ## Run Locally
 
@@ -70,10 +76,10 @@ npm test
 
 The test checks that the static files exist, the browser entry loads `app.js`, the responsive CSS is present, and all three built-in solutions complete successfully.
 It also checks the local best-score helper so score persistence keeps matching the three built-in boards.
-It also checks the undo control, keyboard shortcut map, and button shortcut annotations.
+It also checks the undo control, score-card formatter, keyboard shortcut map, and button shortcut annotations.
 
 ## Possible Extensions
 
 - Add a daily seed that generates one extra board.
-- Add a shareable score card.
 - Add one new tile type, such as a splitter or one-way gate.
+- Add a tiny end-of-board animation for clean deliveries.

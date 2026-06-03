@@ -22,20 +22,26 @@ assert.match(html, /<script src="app\.js" defer><\/script>/, "app script is not 
 assert.match(html, /id="board"/, "board mount is missing");
 assert.match(html, /id="bestScore"/, "best score display is missing");
 assert.match(html, /id="undoButton"/, "undo button is missing");
+assert.match(html, /id="shareButton"/, "copy score button is missing");
 assert.match(html, /aria-keyshortcuts="ArrowUp"/, "up turn shortcut is missing");
 assert.match(html, /aria-keyshortcuts="Enter Space"/, "run shortcut is missing");
 assert.match(html, /aria-keyshortcuts="Z"/, "undo shortcut is missing");
+assert.match(html, /aria-keyshortcuts="C"/, "copy score shortcut is missing");
 assert.doesNotMatch(html, /API_KEY|SECRET|TOKEN|gho_/i, "public HTML contains secret-like text");
 
 const styles = fs.readFileSync(path.join(root, "styles.css"), "utf8");
 assert.match(styles, /@media \(max-width: 860px\)/, "mobile layout media query is missing");
+assert.match(styles, /\.share-output/, "share fallback styling is missing");
 
 const {
   levels,
   simulateRoute,
   getKeyboardCommand,
   normalizeBestScores,
-  recordBestScore
+  recordBestScore,
+  SIGNAL_BENTO_DEMO_URL,
+  formatRouteTurns,
+  formatScoreCard
 } = require(path.join(root, "app.js"));
 assert.equal(levels.length, 3, "expected three playable levels");
 assert.deepEqual(
@@ -63,6 +69,11 @@ assert.deepEqual(
   { type: "action", value: "undo" },
   "z should undo the last turn"
 );
+assert.deepEqual(
+  getKeyboardCommand("c"),
+  { type: "action", value: "share" },
+  "c should copy the score card"
+);
 assert.equal(getKeyboardCommand("x"), null, "unmapped keys should be ignored");
 assert.deepEqual(
   normalizeBestScores([120, "45", -10, 99]),
@@ -73,6 +84,31 @@ assert.deepEqual(
   recordBestScore([120, 45, 0], 1, 300),
   [120, 300, 0],
   "best score recording should only improve the active level"
+);
+assert.equal(
+  formatRouteTurns({ "3,3": "W", "0,3": "S" }),
+  "0,3 down; 3,3 left",
+  "route turns should be sorted into a readable card"
+);
+
+const sampleScoreCard = formatScoreCard({
+  level: levels[0],
+  levelIndex: 0,
+  score: 802,
+  bestScore: 802,
+  turnCount: 2,
+  runCount: 1,
+  hintCount: 0,
+  placements: levels[0].solution
+});
+assert.match(sampleScoreCard, /Signal Bento score card/, "score card title is missing");
+assert.match(sampleScoreCard, /Board: 1\. Lunch Line/, "score card board is missing");
+assert.match(sampleScoreCard, /Score: 802 \(best 802\)/, "score card score is missing");
+assert.match(sampleScoreCard, /Stats: 2 turns, 1 run, 0 hints/, "score card stats are missing");
+assert.match(sampleScoreCard, /Route: 0,3 down; 3,3 left/, "score card route is missing");
+assert.ok(
+  sampleScoreCard.includes(`Demo: ${SIGNAL_BENTO_DEMO_URL}`),
+  "score card demo URL is missing"
 );
 
 for (const level of levels) {

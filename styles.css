@@ -337,6 +337,28 @@ h2 {
   background: #fff;
 }
 
+.share-output-wrap {
+  display: grid;
+}
+
+.share-output-wrap[hidden] {
+  display: none;
+}
+
+.share-output {
+  width: 100%;
+  min-height: 118px;
+  padding: 9px 10px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
 .primary-action:hover,
 .secondary-action:hover,
 .level-button:hover,
